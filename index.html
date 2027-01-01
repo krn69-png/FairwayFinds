@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fairway Finds — Family Golf Ball Tracker</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #f4f7f4;
+      --surface: #ffffff;
+      --surface-alt: #eef3ee;
+      --text: #14261d;
+      --muted: #4b6156;
+      --border: #d3dfd7;
+      --accent: #1b4332;
+      --accent-hover: #123023;
+      --accent-soft: #e3efe7;
+      --gold: #c99a2e;
+      --danger: #b4322b;
+      --radius: 16px;
+      --shadow: 0 6px 22px rgba(20, 38, 29, 0.07);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2d6a4f, #1b4332);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .brand h1 { margin: 0; font-size: 1.32rem; letter-spacing: -0.02em; }
+    .brand p { margin: 2px 0 0; color: var(--muted); font-size: 0.85rem; }
+
+    .header-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+    .auth-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 6px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 10px 12px;
+      border-radius: 11px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 2px 8px rgba(20, 38, 29, 0.08);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .add-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    @media (max-width: 680px) {
+      .add-row { grid-template-columns: 1fr; }
+    }
+
+    select, input, button {
+      font-family: inherit;
+      font-size: 0.94rem;
+      border-radius: 10px;
+    }
+
+    select, input {
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    button {
+      border: 1px solid transparent;
+      padding: 11px 16px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--accent);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button:hover:not(:disabled) { background: var(--accent-hover); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.secondary { background: var(--surface-alt); color: var(--text); border-color: var(--border); }
+    button.small { padding: 7px 12px; font-size: 0.83rem; }
+
+    .status-msg { margin-top: 10px; font-size: 0.86rem; color: var(--muted); min-height: 20px; }
+    .status-msg.ok { color: var(--accent); font-weight: 600; }
+    .status-msg.err { color: var(--danger); font-weight: 600; }
+
+    .course-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .course-meta { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .canvas-wrap {
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #143628;
+    }
+
+    canvas { display: block; width: 100%; height: auto; }
+
+    .minimap-row {
+      display: grid;
+      grid-template-columns: repeat(18, 1fr);
+      gap: 4px;
+      margin-top: 10px;
+    }
+
+    .hole-pip {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--border);
+      border: none;
+      padding: 0;
+    }
+    .hole-pip.done { background: #2d6a4f; }
+    .hole-pip.current { background: var(--gold); }
+
+    .lower-grid {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .lower-grid { grid-template-columns: 1fr; }
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .stat-card span { display: block; font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-card strong { font-size: 1.45rem; color: var(--accent); }
+
+    .brand-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    .brand-table th, .brand-table td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    .brand-table th:last-child, .brand-table td:last-child,
+    .brand-table th:nth-child(3), .brand-table td:nth-child(3) { text-align: right; }
+
+    .bars {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 6px;
+      align-items: end;
+      height: 150px;
+      padding-top: 16px;
+    }
+    .bar-col { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 4px; }
+    .bar { width: 100%; border-radius: 6px 6px 0 0; background: #2d6a4f; min-height: 2px; }
+    .bar-label { font-size: 0.72rem; color: var(--muted); }
+
+    .cal-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .cal-dow { text-align: center; font-size: 0.76rem; font-weight: 700; color: var(--muted); padding-bottom: 4px; }
+
+    .cal-day {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      min-height: 74px;
+      padding: 6px;
+      text-align: left;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
+    .cal-day.selected { border: 2px solid var(--accent); background: var(--accent-soft); }
+    .dots { display: flex; flex-wrap: wrap; gap: 3px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+
+    .day-detail {
+      margin-top: 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .day-detail ul { margin: 8px 0 0; padding-left: 18px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-badge">⛳</div>
+        <div>
+          <h1>Fairway Finds</h1>
+          <p>Family Golf Ball Tracker · Calendar Year Rollover</p>
+        </div>
+      </div>
+      <div class="header-controls">
+        <label style="font-size:0.85rem;font-weight:600;color:var(--muted);">
+          Year:
+          <select id="year-select"></select>
+        </label>
+        <button class="secondary small" id="btn-sample" type="button">Load Sample Data</button>
+      </div>
+    </header>
+
+    <section class="auth-bar">
+      <div id="auth-status"><strong>Local Mode:</strong> Saved in this browser. Sign in to save to your account.</div>
+      <div id="auth-form" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <input type="email" id="auth-email" placeholder="Family email" style="width:185px;" />
+        <input type="password" id="auth-password" placeholder="Password (6+)" style="width:150px;" />
+        <button class="small" id="btn-signin" type="button">Sign In</button>
+        <button class="secondary small" id="btn-signup" type="button">Create Account</button>
+        <button class="secondary small" id="btn-signout" type="button" style="display:none;">Log Out</button>
+      </div>
+    </section>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="add" type="button">Add &amp; Course</button>
+      <button class="tab-btn" data-tab="stats" type="button">Stats &amp; Data</button>
+      <button class="tab-btn" data-tab="calendar" type="button">Calendar</button>
+    </nav>
+
+    <section id="view-add">
+      <div class="panel">
+        <div class="add-row">
+          <select id="brand-select" aria-label="Golf ball brand"></select>
+          <button id="btn-add-ball" type="button">+ Add Ball</button>
+          <button class="secondary" id="btn-undo" type="button">Undo Last</button>
+        </div>
+        <div id="status-msg" class="status-msg"></div>
+      </div>
+
+      <div class="panel">
+        <div class="course-header">
+          <div>
+            <h2 style="margin:0;font-size:1.08rem;" id="hole-title">Hole 1 · Parkland</h2>
+            <p style="margin:2px 0 0;color:var(--muted);font-size:0.86rem;" id="hole-subtitle">Par 5 · 510 yds</p>
+          </div>
+          <div class="course-meta">
+            <span class="pill" id="pill-balls">0 balls</span>
+            <span class="pill" id="pill-yards">0 yds</span>
+            <span class="pill" id="pill-holes">0 holes done</span>
+            <label style="font-size:0.83rem;font-weight:600;color:var(--muted);">
+              Pace:
+              <select id="pace-select" style="padding:5px 8px;">
+                <option value="10">10 yds/ball</option>
+                <option value="15" selected>15 yds/ball</option>
+                <option value="20">20 yds/ball</option>
+                <option value="25">25 yds/ball</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="course-canvas" width="960" height="270"></canvas>
+        </div>
+        <div class="minimap-row" id="minimap"></div>
+      </div>
+
+      <div class="lower-grid">
+        <div class="panel" style="margin-bottom:0;">
+          <h3 style="margin:0 0 8px;font-size:1rem;">Theoretical Resale Jar</h3>
+          <div class="canvas-wrap" style="background:#f5f9f6;">
+            <canvas id="jar-canvas" width="280" height="240"></canvas>
+          </div>
+          <div id="jar-caption" style="margin-top:10px;font-size:0.9rem;color:var(--muted);text-align:center;"></div>
+        </div>
+
+        <div class="panel" style="margin-bottom:0;">
+          <h3 style="margin:0 0 10px;font-size:1rem;">Season Snapshot</h3>
+          <div class="summary-grid" id="snapshot-cards"></div>
+          <p style="margin:0;color:var(--muted);font-size:0.88rem;">
+            Switching to a new calendar year automatically separates your finds. Open <strong>Stats &amp; Data</strong> for the full brand table and monthly breakdown, or <strong>Calendar</strong> for daily dot tallies.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-stats" style="display:none;">
+      <div class="panel">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
+          <h2 style="margin:0;font-size:1.1rem;" id="stats-heading">Year Breakdown</h2>
+          <button class="secondary small" id="btn-export-csv" type="button">Export Year CSV</button>
+        </div>
+        <div class="summary-grid" id="stats-cards"></div>
+        <h3 style="margin:18px 0 6px;font-size:0.98rem;">Balls Found by Month</h3>
+        <div class="bars" id="month-bars"></div>
+      </div>
+
+      <div class="panel">
+        <h3 style="margin:0 0 10px;font-size:1rem;">Brand Counts &amp; Theoretical Value</h3>
+        <table class="brand-table">
+          <thead>
+            <tr>
+              <th>Brand</th>
+              <th>Unit Value</th>
+              <th>Count</th>
+              <th>Est. Total</th>
+            </tr>
+          </thead>
+          <tbody id="brand-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="view-calendar" style="display:none;">
+      <div class="panel">
+        <div class="cal-header">
+          <button class="secondary small" id="btn-prev-month" type="button">← Prev</button>
+          <h2 style="margin:0;font-size:1.1rem;" id="cal-month-label"></h2>
+          <button class="secondary small" id="btn-next-month" type="button">Next →</button>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+        <div class="day-detail" id="day-detail">Select a day with dots to inspect the balls found.</div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const SUPABASE_CONFIG = {
+      url: "https://wzjccslublffzddpgkkj.supabase.co",
+      publishableKey: "" // Paste your Supabase publishable/anon key here
+    };
+
+    const BRANDS = [
+      { name: "Titleist Pro V1", value: 4.50 },
+      { name: "TaylorMade TP5", value: 4.50 },
+      { name: "Callaway Chrome Tour", value: 4.50 },
+      { name: "Bridgestone Tour", value: 4.50 },
+      { name: "Srixon Q Star", value: 4.50 },
+      { name: "Vice", value: 3.00 },
+      { name: "Kirkland", value: 1.50 },
+      { name: "Other Balls", value: 1.00 }
+    ];
+
+    const HOLES = [
+      { num: 1, par: 5, yards: 510, biome: "parkland", curve: 0.14 },
+      { num: 2, par: 4, yards: 390, biome: "links", curve: -0.18 },
+      { num: 3, par: 3, yards: 165, biome: "lakeside", curve: 0.08 },
+      { num: 4, par: 5, yards: 525, biome: "pine", curve: -0.22 },
+      { num: 5, par: 4, yards: 410, biome: "ridge", curve: 0.19 },
+      { num: 6, par: 3, yards: 180, biome: "parkland", curve: -0.06 },
+      { num: 7, par: 4, yards: 375, biome: "links", curve: 0.22 },
+      { num: 8, par: 5, yards: 540, biome: "lakeside", curve: -0.15 },
+      { num: 9, par: 4, yards: 425, biome: "ridge", curve: 0.12 },
+      { num: 10, par: 4, yards: 395, biome: "pine", curve: -0.16 },
+      { num: 11, par: 3, yards: 155, biome: "lakeside", curve: 0.10 },
+      { num: 12, par: 5, yards: 505, biome: "links", curve: -0.20 },
+      { num: 13, par: 4, yards: 440, biome: "ridge", curve: 0.21 },
+      { num: 14, par: 3, yards: 190, biome: "parkland", curve: -0.09 },
+      { num: 15, par: 5, yards: 530, biome: "pine", curve: 0.16 },
+      { num: 16, par: 4, yards: 385, biome: "lakeside", curve: -0.19 },
+      { num: 17, par: 3, yards: 170, biome: "links", curve: 0.07 },
+      { num: 18, par: 5, yards: 550, biome: "ridge", curve: -0.14 }
+    ];
+
+    const STORAGE_KEY = "fairway_finds_v1";
+    const nowDate = new Date();
+    const CURRENT_YEAR = nowDate.getFullYear();
+
+    let state = loadState();
+    let selectedYear = CURRENT_YEAR;
+    let calYear = CURRENT_YEAR;
+    let calMonth = nowDate.getMonth();
+    let selectedDayKey = null;
+    let activeTab = "add";
+    let yardsPerBall = 15;
+    let dropAnim = 0;
+    let currentUser = null;
+    let syncTimer = null;
+    let supabaseClient = null;
+
+    if (window.supabase && SUPABASE_CONFIG.url && SUPABASE_CONFIG.publishableKey) {
+      supabaseClient = window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.publishableKey);
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { finds: [] };
+        const parsed = JSON.parse(raw);
+        return { finds: Array.isArray(parsed.finds) ? parsed.finds : [] };
+      } catch {
+        return { finds: [] };
+      }
+    }
+
+    function saveLocal() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function persistState() {
+      saveLocal();
+      queueCloudSync();
+    }
+
+    function queueCloudSync() {
+      if (!supabaseClient || !currentUser) return;
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(async () => {
+        const { error } = await supabaseClient.from("golf_ball_finds").upsert({
+          user_id: currentUser.id,
+          payload: state,
+          updated_at: new Date().toISOString()
+        }, { onConflict: "user_id" });
+        if (error) setStatus("Cloud save warning: " + error.message, "err");
+      }, 350);
+    }
+
+    function brandValue(name) {
+      return (BRANDS.find((b) => b.name === name)?.value) ?? 1.0;
+    }
+
+    function dateKeyFromDate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function getYearFinds(year) {
+      return state.finds.filter((f) => Number(String(f.date).slice(0, 4)) === Number(year));
+    }
+
+    function setStatus(msg, type = "") {
+      const el = document.getElementById("status-msg");
+      el.textContent = msg;
+      el.className = "status-msg " + type;
+    }
+
+    function populateBrandSelect() {
+      const sel = document.getElementById("brand-select");
+      sel.innerHTML = BRANDS.map(
+        (b) => `<option value="${b.name}">${b.name} ($${b.value.toFixed(2)})</option>`
+      ).join("");
+    }
+
+    function populateYearSelect() {
+      const years = new Set([CURRENT_YEAR, ...state.finds.map((f) => Number(String(f.date).slice(0, 4))).filter(Boolean)]);
+      const sorted = Array.from(years).sort((a, b) => b - a);
+      const sel = document.getElementById("year-select");
+      sel.innerHTML = sorted.map((y) => `<option value="${y}"${y === selectedYear ? " selected" : ""}>${y}</option>`).join("");
+    }
+
+    function addBall() {
+      const brand = document.getElementById("brand-select").value;
+      const entry = {
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+        brand,
+        value: brandValue(brand),
+        date: dateKeyFromDate(new Date()),
+        ts: Date.now()
+      };
+      state.finds.unshift(entry);
+      selectedYear = CURRENT_YEAR;
+      calYear = CURRENT_YEAR;
+      calMonth = new Date().getMonth();
+      dropAnim = 1;
+      persistState();
+      renderAll();
+      setStatus(`Added ${brand} (+$${entry.value.toFixed(2)}) for ${entry.date}.`, "ok");
+    }
+
+    function undoLast() {
+      if (!state.finds.length) return;
+      const removed = state.finds.shift();
+      persistState();
+      renderAll();
+      setStatus(`Removed last entry: ${removed.brand}.`, "");
+    }
+
+    function loadSampleData() {
+      const sampleBrands = ["Titleist Pro V1", "Kirkland", "TaylorMade TP5", "Callaway Chrome Tour", "Vice", "Srixon Q Star", "Bridgestone Tour", "Other Balls"];
+      const sampleFinds = [];
+      for (let i = 0; i < 68; i++) {
+        const month = Math.min(11, Math.floor(i / 6));
+        const day = 1 + ((i * 3) % 27);
+        const brand = sampleBrands[i % sampleBrands.length];
+        sampleFinds.push({
+          id: `sample-${i}`,
+          brand,
+          value: brandValue(brand),
+          date: `${CURRENT_YEAR}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`,
+          ts: Date.now() - i * 3600000
+        });
+      }
+      state.finds = [...sampleFinds, ...state.finds];
+      selectedYear = CURRENT_YEAR;
+      persistState();
+      renderAll();
+      setStatus(`Loaded ${sampleFinds.length} sample finds for ${CURRENT_YEAR}.`, "ok");
+    }
+
+    function computeCourseProgress(totalBalls) {
+      let remainingYards = totalBalls * yardsPerBall;
+      let completedHoles = 0;
+      let holeIdx = 0;
+
+      while (remainingYards >= HOLES[holeIdx].yards) {
+        remainingYards -= HOLES[holeIdx].yards;
+        completedHoles++;
+        holeIdx = (holeIdx + 1) % HOLES.length;
+      }
+
+      const hole = HOLES[holeIdx];
+      return {
+        hole,
+        holeIdx,
+        completedHoles,
+        holeYards: Math.floor(remainingYards),
+        totalYards: totalBalls * yardsPerBall,
+        progress: Math.min(1, remainingYards / hole.yards)
+      };
+    }
+
+    function drawCourse(finds) {
+      const canvas = document.getElementById("course-canvas");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      const prog = computeCourseProgress(finds.length);
+      const hole = prog.hole;
+
+      const palettes = {
+        parkland: { rough: "#24553c", fairway: "#48915c" },
+        links: { rough: "#8b9a6b", fairway: "#9cc07a" },
+        lakeside: { rough: "#215c54", fairway: "#4ea382" },
+        pine: { rough: "#163b2d", fairway: "#397a54" },
+        ridge: { rough: "#5b6d49", fairway: "#7ca861" }
+      };
+      const pal = palettes[hole.biome] || palettes.parkland;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = pal.rough;
+      ctx.fillRect(0, 0, w, h);
+
+      if (hole.biome === "lakeside") {
+        ctx.fillStyle = "#2b7bb9";
+        ctx.beginPath();
+        ctx.ellipse(w * 0.56, h * 0.84, 155, 36, -0.08, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const startX = 95, endX = w - 105, baseY = h * 0.56;
+      const curveAmp = hole.curve * 190;
+
+      ctx.lineCap = "round";
+      ctx.strokeStyle = pal.fairway;
+      ctx.lineWidth = 78;
+      ctx.beginPath();
+      ctx.moveTo(startX, baseY);
+      ctx.bezierCurveTo(w * 0.35, baseY - curveAmp, w * 0.68, baseY + curveAmp, endX, baseY - 12);
+      ctx.stroke();
+
+      ctx.fillStyle = "#e8dcb5";
+      ctx.beginPath();
+      ctx.ellipse(w * 0.44, baseY - curveAmp * 0.48 - 44, 34, 14, 0.2, 0, Math.PI * 2);
+      ctx.ellipse(w * 0.72, baseY + curveAmp * 0.42 + 44, 30, 13, -0.25, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#68b679";
+      ctx.beginPath();
+      ctx.ellipse(endX, baseY - 12, 48, 34, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(endX, baseY - 12);
+      ctx.lineTo(endX, baseY - 62);
+      ctx.stroke();
+      ctx.fillStyle = "#d62828";
+      ctx.beginPath();
+      ctx.moveTo(endX, baseY - 62);
+      ctx.lineTo(endX + 26, baseY - 52);
+      ctx.lineTo(endX, baseY - 42);
+      ctx.closePath();
+      ctx.fill();
+
+      const t = prog.progress;
+      const p0 = { x: startX, y: baseY };
+      const p1 = { x: w * 0.35, y: baseY - curveAmp };
+      const p2 = { x: w * 0.68, y: baseY + curveAmp };
+      const p3 = { x: endX, y: baseY - 12 };
+      const u = 1 - t;
+      const cx = u*u*u*p0.x + 3*u*u*t*p1.x + 3*u*t*t*p2.x + t*t*t*p3.x;
+      const cy = u*u*u*p0.y + 3*u*u*t*p1.y + 3*u*t*t*p2.y + t*t*t*p3.y - dropAnim * 18;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.roundRect(-18, -10, 36, 20, 6);
+      ctx.fill();
+      ctx.fillStyle = "#1b4332";
+      ctx.fillRect(-10, -14, 18, 6);
+      ctx.restore();
+
+      document.getElementById("hole-title").textContent = `Hole ${hole.num} · ${hole.biome[0].toUpperCase() + hole.biome.slice(1)}`;
+      document.getElementById("hole-subtitle").textContent = `Par ${hole.par} · ${hole.yards} yds · ${prog.holeYards} yds played on this hole`;
+      document.getElementById("pill-balls").textContent = `${finds.length} balls`;
+      document.getElementById("pill-yards").textContent = `${prog.totalYards.toLocaleString()} yds`;
+      document.getElementById("pill-holes").textContent = `${prog.completedHoles} holes done`;
+
+      const minimap = document.getElementById("minimap");
+      minimap.innerHTML = HOLES.map((hItem, idx) => {
+        const cls = prog.completedHoles > idx ? "done" : prog.holeIdx === idx ? "current" : "";
+        return `<div class="hole-pip ${cls}" title="Hole ${hItem.num} (Par ${hItem.par})"></div>`;
+      }).join("");
+    }
+
+    function drawJar(totalValue) {
+      const canvas = document.getElementById("jar-canvas");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const jarX = 65, jarY = 44, jarW = 150, jarH = 172;
+      const cap = 250;
+      const fillRatio = Math.min(1, totalValue / cap);
+      const fillH = jarH * fillRatio;
+
+      ctx.fillStyle = "#4b6156";
+      ctx.beginPath();
+      ctx.roundRect(jarX + 10, 20, jarW - 20, 24, 6);
+      ctx.fill();
+
+      if (fillH > 0) {
+        ctx.fillStyle = "rgba(45, 106, 79, 0.25)";
+        ctx.fillRect(jarX + 4, jarY + jarH - fillH, jarW - 8, fillH - 4);
+
+        const coins = Math.min(42, Math.floor(totalValue / 4) + (totalValue > 0 ? 4 : 0));
+        for (let i = 0; i < coins; i++) {
+          const cx = jarX + 18 + ((i * 29) % (jarW - 36));
+          const cy = jarY + jarH - 12 - Math.floor(i / 4) * 11;
+          if (cy > jarY + 8) {
+            ctx.fillStyle = i % 5 === 0 ? "#2d6a4f" : "#d4a72c";
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, 11, 5.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      ctx.strokeStyle = "#1b4332";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(jarX, jarY, jarW, jarH, 18);
+      ctx.stroke();
+
+      document.getElementById("jar-caption").innerHTML =
+        `<strong style="color:var(--accent);font-size:1.25rem;">$${totalValue.toFixed(2)}</strong> theoretical value`;
+    }
+
+    function renderStats(finds) {
+      const totalValue = finds.reduce((s, f) => s + (Number(f.value) || brandValue(f.brand)), 0);
+      const monthCounts = Array(12).fill(0);
+      const brandCounts = Object.fromEntries(BRANDS.map((b) => [b.name, 0]));
+
+      for (const f of finds) {
+        const m = Number(String(f.date).slice(5, 7)) - 1;
+        if (m >= 0 && m < 12) monthCounts[m]++;
+        if (brandCounts[f.brand] !== undefined) brandCounts[f.brand]++;
+        else brandCounts["Other Balls"]++;
+      }
+
+      const bestMonthIdx = monthCounts.indexOf(Math.max(...monthCounts));
+      const monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+      document.getElementById("stats-heading").textContent = `${selectedYear} Year-in-Review`;
+      const cardsHtml = `
+        <div class="stat-card"><span>Total Balls</span><strong>${finds.length}</strong></div>
+        <div class="stat-card"><span>Est. Value</span><strong>$${totalValue.toFixed(2)}</strong></div>
+        <div class="stat-card"><span>Best Month</span><strong>${finds.length ? monthNames[bestMonthIdx] : "—"}</strong></div>
+        <div class="stat-card"><span>Avg / Ball</span><strong>$${finds.length ? (totalValue / finds.length).toFixed(2) : "0.00"}</strong></div>
+      `;
+      document.getElementById("snapshot-cards").innerHTML = cardsHtml;
+      document.getElementById("stats-cards").innerHTML = cardsHtml;
+
+      const maxM = Math.max(1, ...monthCounts);
+      document.getElementById("month-bars").innerHTML = monthCounts
+        .map((c, idx) => `<div class="bar-col"><div class="bar" style="height:${Math.round((c / maxM) * 100)}%"></div><span class="bar-label">${monthNames[idx]}</span></div>`)
+        .join("");
+
+      document.getElementById("brand-table-body").innerHTML = BRANDS.map((b) => {
+        const cnt = brandCounts[b.name] || 0;
+        return `<tr><td>${b.name}</td><td>$${b.value.toFixed(2)}</td><td>${cnt}</td><td>$${(cnt * b.value).toFixed(2)}</td></tr>`;
+      }).join("");
+    }
+
+    function renderCalendar(finds) {
+      const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+      document.getElementById("cal-month-label").textContent = `${monthNames[calMonth]} ${calYear}`;
+
+      const byDay = new Map();
+      for (const f of finds) {
+        if (!byDay.has(f.date)) byDay.set(f.date, []);
+        byDay.get(f.date).push(f);
+      }
+
+      const firstDow = new Date(calYear, calMonth, 1).getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const dows = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+      let html = dows.map((d) => `<div class="cal-dow">${d}</div>`).join("");
+      for (let i = 0; i < firstDow; i++) html += `<div class="cal-day empty"></div>`;
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = `${calYear}-${String(calMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const list = byDay.get(key) || [];
+        const dots = list.slice(0, 12).map(() => `<span class="dot"></span>`).join("");
+        const extra = list.length > 12 ? `<span style="font-size:0.7rem;color:var(--muted);">+${list.length - 12}</span>` : "";
+        html += `<button class="cal-day${selectedDayKey === key ? " selected" : ""}" data-day="${key}" type="button">
+          <strong>${d}</strong>
+          <div class="dots">${dots}${extra}</div>
+        </button>`;
+      }
+
+      const grid = document.getElementById("cal-grid");
+      grid.innerHTML = html;
+      grid.querySelectorAll("[data-day]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedDayKey = btn.dataset.day;
+          renderCalendar(getYearFinds(calYear));
+          renderDayDetail(byDay.get(selectedDayKey) || []);
+        });
+      });
+    }
+
+    function renderDayDetail(list) {
+      const box = document.getElementById("day-detail");
+      if (!selectedDayKey) return;
+      const total = list.reduce((s, f) => s + (Number(f.value) || brandValue(f.brand)), 0);
+      if (!list.length) {
+        box.innerHTML = `<strong>${selectedDayKey}:</strong> No golf balls logged.`;
+        return;
+      }
+      box.innerHTML = `<strong>${selectedDayKey}</strong> · ${list.length} ball(s) · $${total.toFixed(2)} theoretical value
+        <ul>${list.map((f) => `<li>${f.brand} ($${(Number(f.value) || brandValue(f.brand)).toFixed(2)})</li>`).join("")}</ul>`;
+    }
+
+    function exportCsv() {
+      const finds = getYearFinds(selectedYear);
+      const rows = [["Date", "Brand", "Theoretical Value"]].concat(
+        finds.map((f) => [f.date, f.brand, (Number(f.value) || brandValue(f.brand)).toFixed(2)])
+      );
+      const csv = rows.map((r) => r.map((v) => `"${String(v).replaceAll('"', '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `fairway-finds-${selectedYear}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function renderAll() {
+      populateYearSelect();
+      const yearFinds = getYearFinds(selectedYear);
+      const totalValue = yearFinds.reduce((s, f) => s + (Number(f.value) || brandValue(f.brand)), 0);
+      drawCourse(yearFinds);
+      drawJar(totalValue);
+      renderStats(yearFinds);
+      renderCalendar(getYearFinds(calYear));
+    }
+
+    function tickAnim() {
+      if (dropAnim > 0.01) {
+        dropAnim *= 0.86;
+        drawCourse(getYearFinds(selectedYear));
+      }
+      requestAnimationFrame(tickAnim);
+    }
+
+    function updateAuthUI() {
+      const statusEl = document.getElementById("auth-status");
+      const emailEl = document.getElementById("auth-email");
+      const passEl = document.getElementById("auth-password");
+      const signInBtn = document.getElementById("btn-signin");
+      const signUpBtn = document.getElementById("btn-signup");
+      const signOutBtn = document.getElementById("btn-signout");
+
+      if (currentUser) {
+        statusEl.innerHTML = `<strong>Signed in:</strong> ${currentUser.email} (Cloud sync active)`;
+        emailEl.style.display = "none";
+        passEl.style.display = "none";
+        signInBtn.style.display = "none";
+        signUpBtn.style.display = "none";
+        signOutBtn.style.display = "inline-flex";
+      } else {
+        statusEl.innerHTML = `<strong>Local Mode:</strong> Saved in this browser. Sign in to save to your account.`;
+        emailEl.style.display = "inline-block";
+        passEl.style.display = "inline-block";
+        signInBtn.style.display = "inline-flex";
+        signUpBtn.style.display = "inline-flex";
+        signOutBtn.style.display = "none";
+      }
+    }
+
+    async function loadUserFinds(user) {
+      if (!supabaseClient || !user) return;
+      const { data, error } = await supabaseClient
+        .from("golf_ball_finds")
+        .select("payload")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (error) {
+        setStatus("Could not load cloud data: " + error.message, "err");
+        return;
+      }
+
+      if (data?.payload && Array.isArray(data.payload.finds)) {
+        if (data.payload.finds.length === 0 && state.finds.length > 0) {
+          queueCloudSync();
+        } else {
+          state = { finds: data.payload.finds };
+          saveLocal();
+        }
+        renderAll();
+      } else if (state.finds.length > 0) {
+        queueCloudSync();
+      }
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeTab = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        document.getElementById("view-add").style.display = activeTab === "add" ? "block" : "none";
+        document.getElementById("view-stats").style.display = activeTab === "stats" ? "block" : "none";
+        document.getElementById("view-calendar").style.display = activeTab === "calendar" ? "block" : "none";
+      });
+    });
+
+    document.getElementById("btn-add-ball").addEventListener("click", addBall);
+    document.getElementById("btn-undo").addEventListener("click", undoLast);
+    document.getElementById("btn-sample").addEventListener("click", loadSampleData);
+    document.getElementById("btn-export-csv").addEventListener("click", exportCsv);
+
+    document.getElementById("year-select").addEventListener("change", (e) => {
+      selectedYear = Number(e.target.value);
+      calYear = selectedYear;
+      selectedDayKey = null;
+      renderAll();
+    });
+
+    document.getElementById("pace-select").addEventListener("change", (e) => {
+      yardsPerBall = Number(e.target.value);
+      drawCourse(getYearFinds(selectedYear));
+    });
+
+    document.getElementById("btn-prev-month").addEventListener("click", () => {
+      calMonth--;
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      renderCalendar(getYearFinds(calYear));
+    });
+
+    document.getElementById("btn-next-month").addEventListener("click", () => {
+      calMonth++;
+      if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderCalendar(getYearFinds(calYear));
+    });
+
+    document.getElementById("btn-signin").addEventListener("click", async () => {
+      if (!supabaseClient) return setStatus("Add your Supabase publishableKey in SUPABASE_CONFIG first.", "err");
+      const email = document.getElementById("auth-email").value.trim();
+      const password = document.getElementById("auth-password").value;
+      if (!email || !password) return setStatus("Enter email and password.", "err");
+      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      setStatus(error ? error.message : "Signed in and synced!", error ? "err" : "ok");
+    });
+
+    document.getElementById("btn-signup").addEventListener("click", async () => {
+      if (!supabaseClient) return setStatus("Add your Supabase publishableKey in SUPABASE_CONFIG first.", "err");
+      const email = document.getElementById("auth-email").value.trim();
+      const password = document.getElementById("auth-password").value;
+      if (!email || password.length < 6) return setStatus("Enter an email and a 6+ character password.", "err");
+      const { data, error } = await supabaseClient.auth.signUp({ email, password });
+      if (error) return setStatus(error.message, "err");
+      setStatus(
+        data.session ? "Account created and signed in!" : "Account created! Confirm your email, then sign in.",
+        "ok"
+      );
+    });
+
+    document.getElementById("btn-signout").addEventListener("click", async () => {
+      if (supabaseClient) await supabaseClient.auth.signOut();
+      currentUser = null;
+      updateAuthUI();
+      setStatus("Logged out.", "");
+    });
+
+    async function initAuth() {
+      updateAuthUI();
+      if (!supabaseClient) return;
+
+      const { data } = await supabaseClient.auth.getSession();
+      if (data?.session?.user) {
+        currentUser = data.session.user;
+        updateAuthUI();
+        await loadUserFinds(currentUser);
+      }
+
+      supabaseClient.auth.onAuthStateChange(async (_evt, session) => {
+        currentUser = session?.user || null;
+        updateAuthUI();
+        if (currentUser) await loadUserFinds(currentUser);
+      });
+    }
+
+    populateBrandSelect();
+    renderAll();
+    initAuth();
+    requestAnimationFrame(tickAnim);
+  </script>
+</body>
+</html>
