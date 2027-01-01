@@ -257,12 +257,40 @@
       grid-template-columns: repeat(12, 1fr);
       gap: 6px;
       align-items: end;
-      height: 150px;
-      padding-top: 16px;
+      height: 186px;
+      padding-top: 22px;
     }
-    .bar-col { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 4px; }
-    .bar { width: 100%; border-radius: 6px 6px 0 0; background: linear-gradient(180deg, #3a8260, #183d2e); min-height: 2px; }
-    .bar-label { font-size: 0.72rem; color: var(--muted); }
+    .bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      gap: 3px;
+    }
+    .bar-val {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .bar {
+      width: 100%;
+      border-radius: 6px 6px 0 0;
+      background: linear-gradient(180deg, #3a8260, #183d2e);
+      min-height: 3px;
+    }
+    .bar-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.1;
+    }
+    .bar-ytd {
+      font-size: 0.65rem;
+      color: var(--muted);
+      line-height: 1.1;
+    }
 
     .cal-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
@@ -272,17 +300,36 @@
       background: var(--surface-alt);
       border: 1px solid var(--border);
       border-radius: 10px;
-      min-height: 74px;
-      padding: 6px;
+      min-height: 82px;
+      padding: 7px;
       text-align: left;
       color: var(--text);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      gap: 6px;
     }
     .cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
     .cal-day.selected { border: 2px solid var(--accent); background: var(--accent-soft); }
-    .dots { display: flex; flex-wrap: wrap; gap: 3px; }
+    .cal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .cal-count {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .cal-count.zero {
+      background: rgba(71, 94, 83, 0.12);
+      color: var(--muted);
+    }
+    .dots { display: flex; flex-wrap: wrap; gap: 3px; min-height: 10px; }
     .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
 
     .day-detail {
@@ -394,7 +441,7 @@
           <button class="secondary small" id="btn-export-csv" type="button">Export Year CSV</button>
         </div>
         <div class="summary-grid" id="stats-cards"></div>
-        <h3 style="margin:18px 0 6px;font-size:0.98rem;">Balls Found by Month</h3>
+        <h3 style="margin:18px 0 6px;font-size:0.98rem;">Balls Found by Month (with Running YTD)</h3>
         <div class="bars" id="month-bars"></div>
       </div>
 
@@ -422,7 +469,7 @@
           <button class="secondary small" id="btn-next-month" type="button">Next →</button>
         </div>
         <div class="cal-grid" id="cal-grid"></div>
-        <div class="day-detail" id="day-detail">Select a day with dots to inspect the balls found.</div>
+        <div class="day-detail" id="day-detail">Select a day to inspect the balls found.</div>
       </div>
     </section>
   </div>
@@ -1179,7 +1226,7 @@
       const bestMonthIdx = monthCounts.indexOf(Math.max(...monthCounts));
       const monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
-      document.getElementById("stats-heading").textContent = `${selectedYear} Year-in-Review`;
+      document.getElementById("stats-heading").textContent = `${selectedYear} Year-in-Review · YTD ${finds.length}`;
       const cardsHtml = `
         <div class="stat-card"><span>Total Balls</span><strong>${finds.length}</strong></div>
         <div class="stat-card"><span>Est. Value</span><strong>$${totalValue.toFixed(2)}</strong></div>
@@ -1190,8 +1237,18 @@
       document.getElementById("stats-cards").innerHTML = cardsHtml;
 
       const maxM = Math.max(1, ...monthCounts);
+      let runningTotal = 0;
       document.getElementById("month-bars").innerHTML = monthCounts
-        .map((c, idx) => `<div class="bar-col"><div class="bar" style="height:${Math.round((c / maxM) * 100)}%"></div><span class="bar-label">${monthNames[idx]}</span></div>`)
+        .map((c, idx) => {
+          runningTotal += c;
+          const pct = c === 0 ? 2 : Math.max(8, Math.round((c / maxM) * 100));
+          return `<div class="bar-col">
+            <span class="bar-val">${c}</span>
+            <div class="bar" style="height:${pct}%"></div>
+            <span class="bar-label">${monthNames[idx]}</span>
+            <span class="bar-ytd">YTD ${runningTotal}</span>
+          </div>`;
+        })
         .join("");
 
       document.getElementById("brand-table-body").innerHTML = BRANDS.map((b) => {
@@ -1222,10 +1279,14 @@
       for (let d = 1; d <= daysInMonth; d++) {
         const key = `${calYear}-${String(calMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
         const list = byDay.get(key) || [];
+        const count = list.length;
         const dots = list.slice(0, 12).map(() => `<span class="dot"></span>`).join("");
-        const extra = list.length > 12 ? `<span style="font-size:0.7rem;color:var(--muted);">+${list.length - 12}</span>` : "";
+        const extra = count > 12 ? `<span style="font-size:0.7rem;color:var(--muted);">+${count - 12}</span>` : "";
         html += `<button class="cal-day${selectedDayKey === key ? " selected" : ""}" data-day="${key}" type="button">
-          <strong>${d}</strong>
+          <div class="cal-top">
+            <strong>${d}</strong>
+            <span class="cal-count${count === 0 ? " zero" : ""}">${count}</span>
+          </div>
           <div class="dots">${dots}${extra}</div>
         </button>`;
       }
@@ -1246,7 +1307,7 @@
       if (!selectedDayKey) return;
       const total = list.reduce((s, f) => s + (Number(f.value) || brandValue(f.brand)), 0);
       if (!list.length) {
-        box.innerHTML = `<strong>${selectedDayKey}:</strong> No golf balls logged.`;
+        box.innerHTML = `<strong>${selectedDayKey}:</strong> 0 golf balls logged.`;
         return;
       }
       box.innerHTML = `<strong>${selectedDayKey}</strong> · ${list.length} ball(s) · $${total.toFixed(2)} theoretical value
