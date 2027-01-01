@@ -426,7 +426,7 @@
   <script>
     const SUPABASE_CONFIG = {
       url: "https://wzjccslublffzddpgkkj.supabase.co",
-      publishableKey: "" // Paste your Supabase publishable/anon key here
+      publishableKey: "sb_publishable_jp6gGINRjLQUJoxetZ8ofQ_irEm30YW"
     };
 
     const BRANDS = [
@@ -970,7 +970,7 @@
     });
 
     document.getElementById("btn-signin").addEventListener("click", async () => {
-      if (!supabaseClient) return setStatus("Add your Supabase publishableKey in SUPABASE_CONFIG first.", "err");
+      if (!supabaseClient) return setStatus("Supabase client not initialized.", "err");
       const email = document.getElementById("auth-email").value.trim();
       const password = document.getElementById("auth-password").value;
       if (!email || !password) return setStatus("Enter email and password.", "err");
@@ -979,7 +979,7 @@
     });
 
     document.getElementById("btn-signup").addEventListener("click", async () => {
-      if (!supabaseClient) return setStatus("Add your Supabase publishableKey in SUPABASE_CONFIG first.", "err");
+      if (!supabaseClient) return setStatus("Supabase client not initialized.", "err");
       const email = document.getElementById("auth-email").value.trim();
       const password = document.getElementById("auth-password").value;
       if (!email || password.length < 6) return setStatus("Enter an email and a 6+ character password.", "err");
