@@ -7,19 +7,19 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #f4f7f4;
+      --bg: #f1f5f2;
       --surface: #ffffff;
-      --surface-alt: #eef3ee;
-      --text: #14261d;
+      --surface-alt: #edf3ee;
+      --text: #13261d;
       --muted: #4b6156;
-      --border: #d3dfd7;
+      --border: #cfe0d5;
       --accent: #1b4332;
       --accent-hover: #123023;
-      --accent-soft: #e3efe7;
+      --accent-soft: #e1efe6;
       --gold: #c99a2e;
       --danger: #b4322b;
       --radius: 16px;
-      --shadow: 0 6px 22px rgba(20, 38, 29, 0.07);
+      --shadow: 0 8px 26px rgba(19, 38, 29, 0.08);
     }
 
     * { box-sizing: border-box; }
@@ -27,13 +27,13 @@
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
+      background: radial-gradient(circle at top, #e7f0ea 0%, var(--bg) 55%);
       color: var(--text);
       line-height: 1.5;
     }
 
     .container {
-      max-width: 1080px;
+      max-width: 1100px;
       margin: 0 auto;
       padding: 20px 16px 64px;
     }
@@ -54,17 +54,17 @@
 
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand-badge {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #2d6a4f, #1b4332);
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      background: linear-gradient(145deg, #2d6a4f, #143628);
       color: #ffffff;
       display: grid;
       place-items: center;
-      font-size: 20px;
-      font-weight: 700;
+      font-size: 21px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.25);
     }
-    .brand h1 { margin: 0; font-size: 1.32rem; letter-spacing: -0.02em; }
+    .brand h1 { margin: 0; font-size: 1.34rem; letter-spacing: -0.02em; }
     .brand p { margin: 2px 0 0; color: var(--muted); font-size: 0.85rem; }
 
     .header-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
@@ -156,8 +156,10 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
+      transition: transform 0.08s ease, background 0.15s ease;
     }
 
+    button:active:not(:disabled) { transform: scale(0.98); }
     button:hover:not(:disabled) { background: var(--accent-hover); }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
     button.secondary { background: var(--surface-alt); color: var(--text); border-color: var(--border); }
@@ -173,25 +175,26 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
-    .course-meta { display: flex; flex-wrap: wrap; gap: 8px; }
+    .course-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .pill {
       background: var(--accent-soft);
       color: var(--accent);
       font-size: 0.8rem;
       font-weight: 700;
-      padding: 4px 10px;
+      padding: 5px 11px;
       border-radius: 999px;
     }
 
     .canvas-wrap {
       width: 100%;
-      border-radius: 14px;
+      border-radius: 15px;
       overflow: hidden;
-      border: 1px solid var(--border);
-      background: #143628;
+      border: 1px solid #1b3629;
+      background: #122a20;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06);
     }
 
     canvas { display: block; width: 100%; height: auto; }
@@ -199,23 +202,25 @@
     .minimap-row {
       display: grid;
       grid-template-columns: repeat(18, 1fr);
-      gap: 4px;
-      margin-top: 10px;
+      gap: 5px;
+      margin-top: 11px;
     }
 
     .hole-pip {
-      height: 8px;
+      height: 10px;
       border-radius: 999px;
       background: var(--border);
       border: none;
       padding: 0;
+      cursor: pointer;
     }
     .hole-pip.done { background: #2d6a4f; }
-    .hole-pip.current { background: var(--gold); }
+    .hole-pip.current { background: var(--gold); box-shadow: 0 0 0 2px rgba(201, 154, 46, 0.35); }
+    .hole-pip.previewing { outline: 2px solid #14261d; }
 
     .lower-grid {
       display: grid;
-      grid-template-columns: 320px 1fr;
+      grid-template-columns: 330px 1fr;
       gap: 16px;
     }
 
@@ -257,7 +262,7 @@
       padding-top: 16px;
     }
     .bar-col { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 4px; }
-    .bar { width: 100%; border-radius: 6px 6px 0 0; background: #2d6a4f; min-height: 2px; }
+    .bar { width: 100%; border-radius: 6px 6px 0 0; background: linear-gradient(180deg, #40916c, #1b4332); min-height: 2px; }
     .bar-label { font-size: 0.72rem; color: var(--muted); }
 
     .cal-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
@@ -340,7 +345,7 @@
       <div class="panel">
         <div class="course-header">
           <div>
-            <h2 style="margin:0;font-size:1.08rem;" id="hole-title">Hole 1 · Parkland</h2>
+            <h2 style="margin:0;font-size:1.12rem;" id="hole-title">Hole 1 · Parkland</h2>
             <p style="margin:2px 0 0;color:var(--muted);font-size:0.86rem;" id="hole-subtitle">Par 5 · 510 yds</p>
           </div>
           <div class="course-meta">
@@ -359,7 +364,7 @@
           </div>
         </div>
         <div class="canvas-wrap">
-          <canvas id="course-canvas" width="960" height="270"></canvas>
+          <canvas id="course-canvas" width="1040" height="340"></canvas>
         </div>
         <div class="minimap-row" id="minimap"></div>
       </div>
@@ -367,8 +372,8 @@
       <div class="lower-grid">
         <div class="panel" style="margin-bottom:0;">
           <h3 style="margin:0 0 8px;font-size:1rem;">Theoretical Resale Jar</h3>
-          <div class="canvas-wrap" style="background:#f5f9f6;">
-            <canvas id="jar-canvas" width="280" height="240"></canvas>
+          <div class="canvas-wrap" style="background:#eef5f0;">
+            <canvas id="jar-canvas" width="300" height="240"></canvas>
           </div>
           <div id="jar-caption" style="margin-top:10px;font-size:0.9rem;color:var(--muted);text-align:center;"></div>
         </div>
@@ -377,7 +382,7 @@
           <h3 style="margin:0 0 10px;font-size:1rem;">Season Snapshot</h3>
           <div class="summary-grid" id="snapshot-cards"></div>
           <p style="margin:0;color:var(--muted);font-size:0.88rem;">
-            Switching to a new calendar year automatically separates your finds. Open <strong>Stats &amp; Data</strong> for the full brand table and monthly breakdown, or <strong>Calendar</strong> for daily dot tallies.
+            Click any hole pip below the map to preview its animated biome (click again to return to your cart). Switching calendar years automatically separates your finds.
           </p>
         </div>
       </div>
@@ -440,24 +445,34 @@
       { name: "Other Balls", value: 1.00 }
     ];
 
+    const BIOME_INFO = {
+      parkland: { label: "Parkland", note: "Clubhouse oaks, dappled sun & drifts" },
+      savanna:  { label: "Savanna", note: "Acacia shade, cloud shadows & wildlife" },
+      coast:    { label: "Rocky Coast", note: "Rolling surf, sea stacks & gulls" },
+      links:    { label: "Links", note: "Gale-swept fescue & coastal dunes" },
+      lakeside: { label: "Lakeside", note: "Rippling coves, lily pads & reeds" },
+      pine:     { label: "Alpine Pine", note: "Conifer ridges & mountain breeze" },
+      ridge:    { label: "High Ridge", note: "Terraced bluffs & golden heather" }
+    };
+
     const HOLES = [
       { num: 1, par: 5, yards: 510, biome: "parkland", curve: 0.14 },
-      { num: 2, par: 4, yards: 390, biome: "links", curve: -0.18 },
-      { num: 3, par: 3, yards: 165, biome: "lakeside", curve: 0.08 },
+      { num: 2, par: 4, yards: 390, biome: "savanna", curve: -0.18 },
+      { num: 3, par: 3, yards: 165, biome: "coast", curve: 0.12 },
       { num: 4, par: 5, yards: 525, biome: "pine", curve: -0.22 },
       { num: 5, par: 4, yards: 410, biome: "ridge", curve: 0.19 },
-      { num: 6, par: 3, yards: 180, biome: "parkland", curve: -0.06 },
-      { num: 7, par: 4, yards: 375, biome: "links", curve: 0.22 },
-      { num: 8, par: 5, yards: 540, biome: "lakeside", curve: -0.15 },
-      { num: 9, par: 4, yards: 425, biome: "ridge", curve: 0.12 },
-      { num: 10, par: 4, yards: 395, biome: "pine", curve: -0.16 },
-      { num: 11, par: 3, yards: 155, biome: "lakeside", curve: 0.10 },
+      { num: 6, par: 3, yards: 180, biome: "links", curve: -0.09 },
+      { num: 7, par: 4, yards: 375, biome: "savanna", curve: 0.22 },
+      { num: 8, par: 5, yards: 540, biome: "coast", curve: -0.16 },
+      { num: 9, par: 4, yards: 425, biome: "lakeside", curve: 0.12 },
+      { num: 10, par: 4, yards: 395, biome: "savanna", curve: -0.17 },
+      { num: 11, par: 3, yards: 155, biome: "coast", curve: 0.15 },
       { num: 12, par: 5, yards: 505, biome: "links", curve: -0.20 },
       { num: 13, par: 4, yards: 440, biome: "ridge", curve: 0.21 },
       { num: 14, par: 3, yards: 190, biome: "parkland", curve: -0.09 },
-      { num: 15, par: 5, yards: 530, biome: "pine", curve: 0.16 },
-      { num: 16, par: 4, yards: 385, biome: "lakeside", curve: -0.19 },
-      { num: 17, par: 3, yards: 170, biome: "links", curve: 0.07 },
+      { num: 15, par: 5, yards: 530, biome: "savanna", curve: 0.16 },
+      { num: 16, par: 4, yards: 385, biome: "coast", curve: -0.19 },
+      { num: 17, par: 3, yards: 170, biome: "lakeside", curve: 0.08 },
       { num: 18, par: 5, yards: 550, biome: "ridge", curve: -0.14 }
     ];
 
@@ -472,10 +487,20 @@
     let selectedDayKey = null;
     let activeTab = "add";
     let yardsPerBall = 15;
-    let dropAnim = 0;
+    let previewHoleIdx = null;
     let currentUser = null;
     let syncTimer = null;
     let supabaseClient = null;
+
+    // Animation state
+    let animTime = 0;
+    let lastFrameTs = performance.now();
+    let displayT = 0;
+    let dropAnim = 0;
+    let wheelSpin = 0;
+    let particles = [];
+    let puffs = [];
+    let jarDrops = [];
 
     if (window.supabase && SUPABASE_CONFIG.url && SUPABASE_CONFIG.publishableKey) {
       supabaseClient = window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.publishableKey);
@@ -549,6 +574,29 @@
       sel.innerHTML = sorted.map((y) => `<option value="${y}"${y === selectedYear ? " selected" : ""}>${y}</option>`).join("");
     }
 
+    function spawnCelebration(x, y, val) {
+      const colors = ["#ffd166", "#ffffff", "#74c69d", "#ef476f", "#4ea8de"];
+      for (let i = 0; i < 22; i++) {
+        const ang = (Math.PI * 2 * i) / 22 + (Math.random() - 0.5) * 0.35;
+        const spd = 45 + Math.random() * 115;
+        particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 25,
+          life: 1,
+          size: 3 + Math.random() * 4,
+          color: colors[i % colors.length]
+        });
+      }
+      jarDrops.push({
+        x: 105 + Math.random() * 90,
+        y: 44,
+        vy: 15,
+        isBall: val >= 4.5,
+        life: 1
+      });
+    }
+
     function addBall() {
       const brand = document.getElementById("brand-select").value;
       const entry = {
@@ -562,9 +610,18 @@
       selectedYear = CURRENT_YEAR;
       calYear = CURRENT_YEAR;
       calMonth = new Date().getMonth();
+      previewHoleIdx = null;
       dropAnim = 1;
+      wheelSpin += 6.5;
       persistState();
-      renderAll();
+      renderStatsAndCalendar();
+      populateYearSelect();
+
+      const prog = computeCourseProgress(getYearFinds(selectedYear).length);
+      const canvas = document.getElementById("course-canvas");
+      const { p0, p1, p2, p3 } = getHoleCurve(canvas.width, canvas.height, prog.hole);
+      const pt = cubicPoint(prog.progress, p0, p1, p2, p3);
+      spawnCelebration(pt.x, pt.y - 12, entry.value);
       setStatus(`Added ${brand} (+$${entry.value.toFixed(2)}) for ${entry.date}.`, "ok");
     }
 
@@ -572,7 +629,8 @@
       if (!state.finds.length) return;
       const removed = state.finds.shift();
       persistState();
-      renderAll();
+      renderStatsAndCalendar();
+      populateYearSelect();
       setStatus(`Removed last entry: ${removed.brand}.`, "");
     }
 
@@ -594,7 +652,8 @@
       state.finds = [...sampleFinds, ...state.finds];
       selectedYear = CURRENT_YEAR;
       persistState();
-      renderAll();
+      renderStatsAndCalendar();
+      populateYearSelect();
       setStatus(`Loaded ${sampleFinds.length} sample finds for ${CURRENT_YEAR}.`, "ok");
     }
 
@@ -620,100 +679,530 @@
       };
     }
 
+    function getHoleCurve(w, h, hole) {
+      const startX = 122;
+      const endX = w - 125;
+      const baseY = h * 0.56;
+      const curveAmp = hole.curve * 195;
+      return {
+        p0: { x: startX, y: baseY },
+        p1: { x: w * 0.35, y: baseY - curveAmp },
+        p2: { x: w * 0.68, y: baseY + curveAmp },
+        p3: { x: endX, y: baseY - 12 }
+      };
+    }
+
+    function seeded(seed) {
+      const x = Math.sin(seed * 9301 + 49297) * 233280;
+      return x - Math.floor(x);
+    }
+
+    function cubicPoint(t, p0, p1, p2, p3) {
+      const u = 1 - t;
+      return {
+        x: u*u*u*p0.x + 3*u*u*t*p1.x + 3*u*t*t*p2.x + t*t*t*p3.x,
+        y: u*u*u*p0.y + 3*u*u*t*p1.y + 3*u*t*t*p2.y + t*t*t*p3.y
+      };
+    }
+
+    function drawClubhouse(ctx, x, y) {
+      ctx.save();
+      ctx.translate(x, y);
+      // Stone cart path
+      ctx.fillStyle = "#b8b2a6";
+      ctx.beginPath();
+      ctx.roundRect(10, 12, 54, 16, 6);
+      ctx.fill();
+      // Shadow
+      ctx.fillStyle = "rgba(0,0,0,0.28)";
+      ctx.beginPath();
+      ctx.roundRect(-42, -24, 66, 48, 8);
+      ctx.fill();
+      // Roof
+      ctx.fillStyle = "#7f3b2d";
+      ctx.beginPath();
+      ctx.roundRect(-46, -28, 66, 46, 8);
+      ctx.fill();
+      ctx.strokeStyle = "#f2e8cf";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      // Porch awning
+      ctx.fillStyle = "#2d6a4f";
+      ctx.fillRect(-14, -22, 28, 34);
+      ctx.restore();
+    }
+
+    function drawAcacia(ctx, x, y, r, seed) {
+      const sway = Math.sin(animTime * 1.4 + seed) * 2.4;
+      ctx.save();
+      ctx.fillStyle = "rgba(0,0,0,0.18)";
+      ctx.beginPath();
+      ctx.ellipse(x + 9, y + 11, r * 1.15, r * 0.45, 0.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#5c3c24";
+      ctx.fillRect(x - 3, y - 4, 6, 12);
+
+      const lobes = [
+        [-r * 0.55, -r * 0.45, r * 0.65],
+        [r * 0.52, -r * 0.42, r * 0.6],
+        [0, -r * 0.72, r * 0.78]
+      ];
+      for (let i = 0; i < lobes.length; i++) {
+        const [ox, oy, lr] = lobes[i];
+        ctx.fillStyle = i === 2 ? "#7a9e3b" : "#5e7f2b";
+        ctx.beginPath();
+        ctx.ellipse(x + ox + sway, y + oy, lr * 1.25, lr * 0.52, (seeded(seed + i) - 0.5) * 0.25, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawPine(ctx, x, y, r, seed = 1) {
+      const sway = Math.sin(animTime * 1.8 + seed) * 1.8;
+      ctx.save();
+      ctx.fillStyle = "rgba(0,0,0,0.22)";
+      ctx.beginPath();
+      ctx.ellipse(x + 6, y + 8, r * 0.85, r * 0.4, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      for (let ring = 3; ring >= 1; ring--) {
+        ctx.fillStyle = ring === 3 ? "#133626" : ring === 2 ? "#1e523a" : "#2f7352";
+        ctx.beginPath();
+        ctx.arc(x + sway * (4 - ring) * 0.35, y - ring * 2.2, r * (ring * 0.34), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawRock(ctx, x, y, r, color = "#6b737a", highlight = "#98a2ab") {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = "rgba(0,0,0,0.24)";
+      ctx.beginPath();
+      ctx.ellipse(5, 7, r * 1.05, r * 0.62, 0.15, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(-r, 2);
+      ctx.lineTo(-r * 0.6, -r * 0.85);
+      ctx.lineTo(r * 0.25, -r * 0.95);
+      ctx.lineTo(r * 1.05, -r * 0.2);
+      ctx.lineTo(r * 0.72, r * 0.68);
+      ctx.lineTo(-r * 0.45, r * 0.75);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = highlight;
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.5, -r * 0.7);
+      ctx.lineTo(r * 0.2, -r * 0.82);
+      ctx.lineTo(-r * 0.05, -r * 0.15);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawGazelle(ctx, x, y, dir) {
+      const stride = Math.sin(animTime * 6 + x * 0.05) * 2.2;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(dir, 1);
+      ctx.fillStyle = "rgba(0,0,0,0.18)";
+      ctx.beginPath();
+      ctx.ellipse(0, 6, 9, 2.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#5c4028";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-4, 1); ctx.lineTo(-5 + stride, 6);
+      ctx.moveTo(4, 1); ctx.lineTo(5 - stride, 6);
+      ctx.stroke();
+      ctx.fillStyle = "#c88a4b";
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 7.5, 3.3, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(7, -3.5, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawSeagull(ctx, x, y, wingPhase) {
+      const flap = Math.sin(wingPhase) * 5;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.strokeStyle = "rgba(255,255,255,0.85)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-9, flap * 0.4);
+      ctx.quadraticCurveTo(-4, -5 - flap, 0, 0);
+      ctx.quadraticCurveTo(4, -5 - flap, 9, flap * 0.4);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawGolfCart(ctx, x, y, angle, bounce) {
+      ctx.save();
+      ctx.translate(x, y - bounce);
+      ctx.rotate(angle);
+
+      // Headlight beams
+      const beamGrad = ctx.createLinearGradient(24, 0, 78, 0);
+      beamGrad.addColorStop(0, "rgba(255, 243, 176, 0.36)");
+      beamGrad.addColorStop(1, "rgba(255, 243, 176, 0)");
+      ctx.fillStyle = beamGrad;
+      ctx.beginPath();
+      ctx.moveTo(24, -10);
+      ctx.lineTo(78, -26);
+      ctx.lineTo(78, 26);
+      ctx.lineTo(24, 10);
+      ctx.closePath();
+      ctx.fill();
+
+      // Ground shadow
+      ctx.fillStyle = "rgba(0,0,0,0.34)";
+      ctx.beginPath();
+      ctx.roundRect(-27, -11, 56, 28, 10);
+      ctx.fill();
+
+      // Animated tires with hub ticks
+      const wheels = [[-19, -15], [13, -15], [-19, 10], [13, 10]];
+      for (const [wx, wy] of wheels) {
+        ctx.fillStyle = "#161a18";
+        ctx.beginPath();
+        ctx.roundRect(wx, wy, 11, 6, 2.5);
+        ctx.fill();
+        ctx.fillStyle = "#8d99ae";
+        const hubOffset = ((wheelSpin % 6) + 6) % 6;
+        ctx.fillRect(wx + 2 + hubOffset, wy + 2, 2, 2);
+      }
+
+      // Rear golf bag rack + clubs
+      ctx.fillStyle = "#242b27";
+      ctx.fillRect(-26, -11, 10, 22);
+      const clubColors = ["#d62828", "#f4a261", "#e9c46a", "#4ea8de"];
+      for (let i = 0; i < 4; i++) {
+        ctx.fillStyle = clubColors[i];
+        ctx.beginPath();
+        ctx.arc(-22 + (i % 2) * 3, -7 + i * 4.5, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Chassis
+      const bodyGrad = ctx.createLinearGradient(0, -14, 0, 14);
+      bodyGrad.addColorStop(0, "#f5f7f4");
+      bodyGrad.addColorStop(0.5, "#dbe6de");
+      bodyGrad.addColorStop(1, "#9fb3a5");
+      ctx.fillStyle = bodyGrad;
+      ctx.beginPath();
+      ctx.roundRect(-20, -13, 46, 26, 8);
+      ctx.fill();
+
+      // Racing stripe
+      ctx.fillStyle = "#1b4332";
+      ctx.fillRect(-16, -3, 38, 6);
+
+      // Seat bench
+      ctx.fillStyle = "#2d3530";
+      ctx.beginPath();
+      ctx.roundRect(-11, -10, 14, 20, 3);
+      ctx.fill();
+
+      // Windshield
+      ctx.fillStyle = "rgba(180, 232, 245, 0.82)";
+      ctx.beginPath();
+      ctx.roundRect(7, -10, 6, 20, 2);
+      ctx.fill();
+
+      // Headlights
+      ctx.fillStyle = "#fff3b0";
+      ctx.beginPath();
+      ctx.arc(25, -7, 2.8, 0, Math.PI * 2);
+      ctx.arc(25, 7, 2.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Canopy roof
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.roundRect(-22, -14.5, 47, 29, 7);
+      ctx.fill();
+      ctx.strokeStyle = "#1b4332";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
     function drawCourse(finds) {
       const canvas = document.getElementById("course-canvas");
       const ctx = canvas.getContext("2d");
       const w = canvas.width;
       const h = canvas.height;
-      const prog = computeCourseProgress(finds.length);
-      const hole = prog.hole;
 
-      const palettes = {
-        parkland: { rough: "#24553c", fairway: "#48915c" },
-        links: { rough: "#8b9a6b", fairway: "#9cc07a" },
-        lakeside: { rough: "#215c54", fairway: "#4ea382" },
-        pine: { rough: "#163b2d", fairway: "#397a54" },
-        ridge: { rough: "#5b6d49", fairway: "#7ca861" }
+      const prog = computeCourseProgress(finds.length);
+      const isPreview = previewHoleIdx !== null;
+      const hole = isPreview ? HOLES[previewHoleIdx] : prog.hole;
+      const targetT = isPreview ? 0.52 : prog.progress;
+      displayT += (targetT - displayT) * 0.08;
+
+      const themes = {
+        parkland: { deep: "#1b3f2d", rough: "#275a3e", fairway: "#4b985e", stripe: "#56a669", green: "#74c283", sand: "#eadca9", accent: "#88d498" },
+        savanna:  { deep: "#7c5827", rough: "#a97d3b", fairway: "#d4ab53", stripe: "#dfc06c", green: "#98b856", sand: "#f2dfb0", accent: "#f4c95d" },
+        coast:    { deep: "#1c3d4d", rough: "#355866", fairway: "#589476", stripe: "#66a384", green: "#76c096", sand: "#dfd5be", accent: "#5ec8e5" },
+        links:    { deep: "#4d5939", rough: "#748252", fairway: "#9cb56d", stripe: "#a9c27c", green: "#7cb06b", sand: "#e8d7a6", accent: "#d8e29c" },
+        lakeside: { deep: "#163b47", rough: "#235c5a", fairway: "#499c7d", stripe: "#55ab8a", green: "#73c497", sand: "#e7dcba", accent: "#48cae4" },
+        pine:     { deep: "#0f291e", rough: "#184230", fairway: "#397a54", stripe: "#438a60", green: "#5da678", sand: "#dfd2b2", accent: "#74c69d" },
+        ridge:    { deep: "#3f384a", rough: "#5d5a47", fairway: "#7fa05b", stripe: "#8cad68", green: "#95bd74", sand: "#e6d8b3", accent: "#e9c46a" }
       };
-      const pal = palettes[hole.biome] || palettes.parkland;
+      const pal = themes[hole.biome] || themes.parkland;
 
       ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = pal.rough;
+
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+      bgGrad.addColorStop(0, pal.deep);
+      bgGrad.addColorStop(0.5, pal.rough);
+      bgGrad.addColorStop(1, pal.deep);
+      ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, w, h);
 
-      if (hole.biome === "lakeside") {
-        ctx.fillStyle = "#2b7bb9";
+      // Animated water & biome effects
+      if (hole.biome === "coast") {
+        const seaGrad = ctx.createLinearGradient(0, h * 0.72, 0, h);
+        seaGrad.addColorStop(0, "#1d6f96");
+        seaGrad.addColorStop(0.5, "#155273");
+        seaGrad.addColorStop(1, "#0d354d");
+        ctx.fillStyle = seaGrad;
+        ctx.fillRect(0, h * 0.76, w, h * 0.24);
+
+        for (let i = 0; i < 7; i++) {
+          const shift = ((animTime * 28 + i * 170) % (w + 140)) - 70;
+          const wy = h * 0.78 + (i % 2) * 16 + Math.sin(animTime * 2.5 + i) * 3;
+          ctx.strokeStyle = "rgba(235, 250, 255, 0.62)";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(shift, wy);
+          ctx.quadraticCurveTo(shift + 42, wy - 7, shift + 88, wy);
+          ctx.stroke();
+        }
+        drawRock(ctx, w * 0.22, h * 0.90, 24, "#3d4952", "#697985");
+        drawRock(ctx, w * 0.66, h * 0.92, 30, "#354048", "#5e6d78");
+        for (let g = 0; g < 3; g++) {
+          const gx = ((animTime * (22 + g * 5) + g * 280) % (w + 80)) - 40;
+          const gy = 44 + g * 22 + Math.sin(animTime * 1.6 + g) * 8;
+          drawSeagull(ctx, gx, gy, animTime * 5 + g * 1.7);
+        }
+      } else if (hole.biome === "lakeside") {
+        ctx.fillStyle = "#1f78a8";
         ctx.beginPath();
-        ctx.ellipse(w * 0.56, h * 0.84, 155, 36, -0.08, 0, Math.PI * 2);
+        ctx.ellipse(w * 0.55, h * 0.85, 230, 46, -0.05, 0, Math.PI * 2);
+        ctx.fill();
+        for (let r = 0; r < 3; r++) {
+          const rad = 18 + ((animTime * 26 + r * 35) % 95);
+          ctx.strokeStyle = `rgba(220,248,255,${0.55 - rad / 180})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.ellipse(w * 0.52, h * 0.85, rad * 1.8, rad * 0.35, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      } else if (hole.biome === "savanna") {
+        ctx.strokeStyle = "rgba(232, 206, 152, 0.42)";
+        ctx.lineWidth = 18;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.28, 0);
+        ctx.quadraticCurveTo(w * 0.42, h * 0.5, w * 0.62, h);
+        ctx.stroke();
+
+        // Roaming gazelle
+        const zx = ((animTime * 18) % (w - 160)) + 80;
+        const zdir = Math.floor(animTime * 18 / (w - 160)) % 2 === 0 ? 1 : -1;
+        drawGazelle(ctx, zx, h - 22, zdir);
+      }
+
+      const { p0, p1, p2, p3 } = getHoleCurve(w, h, hole);
+
+      // Fairway shadow & body
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "rgba(0,0,0,0.22)";
+      ctx.lineWidth = 96;
+      ctx.beginPath();
+      ctx.moveTo(p0.x, p0.y + 4);
+      ctx.bezierCurveTo(p1.x, p1.y + 4, p2.x, p2.y + 4, p3.x, p3.y + 4);
+      ctx.stroke();
+
+      ctx.strokeStyle = pal.fairway;
+      ctx.lineWidth = 86;
+      ctx.beginPath();
+      ctx.moveTo(p0.x, p0.y);
+      ctx.bezierCurveTo(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y);
+      ctx.stroke();
+
+      // Animated mowed stripes
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(p0.x, p0.y);
+      ctx.bezierCurveTo(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y);
+      ctx.lineWidth = 80;
+      ctx.strokeStyle = pal.stripe;
+      ctx.setLineDash([28, 28]);
+      ctx.lineDashOffset = -animTime * 10;
+      ctx.stroke();
+      ctx.restore();
+
+      if (hole.num === 1) {
+        drawClubhouse(ctx, p0.x - 45, p0.y - 52);
+      }
+
+      // Tee box
+      ctx.fillStyle = pal.green;
+      ctx.beginPath();
+      ctx.roundRect(p0.x - 42, p0.y - 24, 62, 48, 12);
+      ctx.fill();
+
+      // Bunkers
+      const bunkers = [
+        { x: w * 0.43, y: p0.y - hole.curve * 195 * 0.48 - 54, rx: 40, ry: 16, rot: 0.2 },
+        { x: w * 0.71, y: p0.y + hole.curve * 195 * 0.42 + 54, rx: 35, ry: 15, rot: -0.25 }
+      ];
+      for (const b of bunkers) {
+        ctx.fillStyle = "rgba(35, 30, 15, 0.35)";
+        ctx.beginPath();
+        ctx.ellipse(b.x, b.y + 3, b.rx + 3, b.ry + 2, b.rot, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = pal.sand;
+        ctx.beginPath();
+        ctx.ellipse(b.x, b.y, b.rx, b.ry, b.rot, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      const startX = 95, endX = w - 105, baseY = h * 0.56;
-      const curveAmp = hole.curve * 190;
-
-      ctx.lineCap = "round";
-      ctx.strokeStyle = pal.fairway;
-      ctx.lineWidth = 78;
+      // Green & fluttering flag
+      ctx.fillStyle = "rgba(0,0,0,0.22)";
       ctx.beginPath();
-      ctx.moveTo(startX, baseY);
-      ctx.bezierCurveTo(w * 0.35, baseY - curveAmp, w * 0.68, baseY + curveAmp, endX, baseY - 12);
-      ctx.stroke();
-
-      ctx.fillStyle = "#e8dcb5";
+      ctx.ellipse(p3.x, p3.y + 3, 62, 44, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = pal.green;
       ctx.beginPath();
-      ctx.ellipse(w * 0.44, baseY - curveAmp * 0.48 - 44, 34, 14, 0.2, 0, Math.PI * 2);
-      ctx.ellipse(w * 0.72, baseY + curveAmp * 0.42 + 44, 30, 13, -0.25, 0, Math.PI * 2);
+      ctx.ellipse(p3.x, p3.y, 58, 40, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = "#68b679";
-      ctx.beginPath();
-      ctx.ellipse(endX, baseY - 12, 48, 34, 0, 0, Math.PI * 2);
-      ctx.fill();
-
+      const flagWave = Math.sin(animTime * 7) * 5;
       ctx.strokeStyle = "#ffffff";
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.moveTo(endX, baseY - 12);
-      ctx.lineTo(endX, baseY - 62);
+      ctx.moveTo(p3.x + 10, p3.y);
+      ctx.lineTo(p3.x + 10, p3.y - 64);
       ctx.stroke();
-      ctx.fillStyle = "#d62828";
+      ctx.fillStyle = "#e63946";
       ctx.beginPath();
-      ctx.moveTo(endX, baseY - 62);
-      ctx.lineTo(endX + 26, baseY - 52);
-      ctx.lineTo(endX, baseY - 42);
+      ctx.moveTo(p3.x + 10, p3.y - 64);
+      ctx.quadraticCurveTo(p3.x + 28, p3.y - 59 + flagWave, p3.x + 45, p3.y - 52 + flagWave * 0.6);
+      ctx.lineTo(p3.x + 10, p3.y - 40);
       ctx.closePath();
       ctx.fill();
 
-      const t = prog.progress;
-      const p0 = { x: startX, y: baseY };
-      const p1 = { x: w * 0.35, y: baseY - curveAmp };
-      const p2 = { x: w * 0.68, y: baseY + curveAmp };
-      const p3 = { x: endX, y: baseY - 12 };
-      const u = 1 - t;
-      const cx = u*u*u*p0.x + 3*u*u*t*p1.x + 3*u*t*t*p2.x + t*t*t*p3.x;
-      const cy = u*u*u*p0.y + 3*u*u*t*p1.y + 3*u*t*t*p2.y + t*t*t*p3.y - dropAnim * 18;
+      // Scenery
+      for (let i = 0; i < 9; i++) {
+        const seed = hole.num * 31 + i * 7;
+        const px = 75 + seeded(seed) * (w - 150);
+        const py = i % 2 === 0 ? 24 + seeded(seed + 1) * 40 : h - 26 - seeded(seed + 2) * 32;
+        if (hole.num === 1 && i === 0) continue;
+        if (hole.biome === "savanna") {
+          if (i % 3 === 0) drawRock(ctx, px, py, 14, "#9c7a54", "#c4a076");
+          else drawAcacia(ctx, px, py, 20, seed);
+        } else if (hole.biome === "coast") {
+          if (py > h * 0.72) continue;
+          drawRock(ctx, px, py, 16 + (i % 3) * 5, "#55626b", "#8898a3");
+        } else {
+          drawPine(ctx, px, py, hole.biome === "pine" ? 22 : 16, seed);
+        }
+      }
 
+      // Drifting cloud shadows
+      for (let c = 0; c < 3; c++) {
+        const cx = ((animTime * 16 + c * 390) % (w + 260)) - 130;
+        const cy = 65 + c * 85;
+        ctx.fillStyle = "rgba(0,0,0,0.08)";
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, 95, 34, 0.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Trail
       ctx.save();
-      ctx.translate(cx, cy);
-      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "rgba(255,255,255,0.3)";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 8]);
       ctx.beginPath();
-      ctx.roundRect(-18, -10, 36, 20, 6);
-      ctx.fill();
-      ctx.fillStyle = "#1b4332";
-      ctx.fillRect(-10, -14, 18, 6);
+      const steps = Math.max(2, Math.floor(displayT * 48));
+      for (let s = 0; s <= steps; s++) {
+        const pt = cubicPoint(s / 48, p0, p1, p2, p3);
+        if (s === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.stroke();
       ctx.restore();
 
-      document.getElementById("hole-title").textContent = `Hole ${hole.num} · ${hole.biome[0].toUpperCase() + hole.biome.slice(1)}`;
-      document.getElementById("hole-subtitle").textContent = `Par ${hole.par} · ${hole.yards} yds · ${prog.holeYards} yds played on this hole`;
+      // Cart
+      const pos = cubicPoint(displayT, p0, p1, p2, p3);
+      const ahead = cubicPoint(Math.min(1, displayT + 0.03), p0, p1, p2, p3);
+      const angle = Math.atan2(ahead.y - pos.y, ahead.x - pos.x);
+      const idleBob = Math.sin(animTime * 4) * 1.1;
+      drawGolfCart(ctx, pos.x, pos.y, angle, dropAnim * 16 + idleBob);
+
+      // Exhaust puffs
+      for (const pf of puffs) {
+        ctx.fillStyle = `rgba(255,255,255,${pf.life * 0.45})`;
+        ctx.beginPath();
+        ctx.arc(pf.x, pf.y, pf.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Celebration particles
+      for (const pt of particles) {
+        ctx.fillStyle = pt.color;
+        ctx.globalAlpha = Math.max(0, pt.life);
+        ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
+      }
+      ctx.globalAlpha = 1;
+
+      // Biome HUD badge
+      const info = BIOME_INFO[hole.biome] || { label: hole.biome, note: "" };
+      ctx.fillStyle = "rgba(15, 29, 22, 0.76)";
+      ctx.beginPath();
+      ctx.roundRect(16, 14, 315, 44, 10);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "700 13px -apple-system, sans-serif";
+      ctx.fillText(`HOLE ${hole.num} · ${info.label.toUpperCase()}`, 28, 33);
+      ctx.fillStyle = pal.accent;
+      ctx.font = "500 11.5px -apple-system, sans-serif";
+      ctx.fillText(info.note, 28, 49);
+
+      document.getElementById("hole-title").textContent = `Hole ${hole.num} · ${info.label}`;
+      document.getElementById("hole-subtitle").textContent = isPreview
+        ? `Previewing Par ${hole.par} · ${hole.yards} yds · ${info.note}`
+        : `Par ${hole.par} · ${hole.yards} yds · ${prog.holeYards} yds played on this hole`;
       document.getElementById("pill-balls").textContent = `${finds.length} balls`;
       document.getElementById("pill-yards").textContent = `${prog.totalYards.toLocaleString()} yds`;
       document.getElementById("pill-holes").textContent = `${prog.completedHoles} holes done`;
 
       const minimap = document.getElementById("minimap");
       minimap.innerHTML = HOLES.map((hItem, idx) => {
-        const cls = prog.completedHoles > idx ? "done" : prog.holeIdx === idx ? "current" : "";
-        return `<div class="hole-pip ${cls}" title="Hole ${hItem.num} (Par ${hItem.par})"></div>`;
+        const cls = [
+          prog.completedHoles > idx ? "done" : prog.holeIdx === idx ? "current" : "",
+          previewHoleIdx === idx ? "previewing" : ""
+        ].filter(Boolean).join(" ");
+        const bLabel = BIOME_INFO[hItem.biome]?.label || hItem.biome;
+        return `<button type="button" class="hole-pip ${cls}" data-hole="${idx}" title="Hole ${hItem.num} · ${bLabel} (Par ${hItem.par})"></button>`;
       }).join("");
+
+      minimap.querySelectorAll("[data-hole]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.hole);
+          previewHoleIdx = previewHoleIdx === idx ? null : idx;
+        });
+      });
     }
 
     function drawJar(totalValue) {
@@ -722,44 +1211,81 @@
       const w = canvas.width, h = canvas.height;
       ctx.clearRect(0, 0, w, h);
 
-      const jarX = 65, jarY = 44, jarW = 150, jarH = 172;
+      const jarX = 72, jarY = 48, jarW = 156, jarH = 172;
       const cap = 250;
       const fillRatio = Math.min(1, totalValue / cap);
       const fillH = jarH * fillRatio;
 
-      ctx.fillStyle = "#4b6156";
+      const lidGrad = ctx.createLinearGradient(jarX, 18, jarX + jarW, 46);
+      lidGrad.addColorStop(0, "#5c7468");
+      lidGrad.addColorStop(0.5, "#3a4f44");
+      lidGrad.addColorStop(1, "#24332b");
+      ctx.fillStyle = lidGrad;
       ctx.beginPath();
-      ctx.roundRect(jarX + 10, 20, jarW - 20, 24, 6);
+      ctx.roundRect(jarX + 10, 20, jarW - 20, 26, 7);
+      ctx.fill();
+
+      ctx.fillStyle = "rgba(255,255,255,0.68)";
+      ctx.beginPath();
+      ctx.roundRect(jarX, jarY, jarW, jarH, 20);
       ctx.fill();
 
       if (fillH > 0) {
-        ctx.fillStyle = "rgba(45, 106, 79, 0.25)";
-        ctx.fillRect(jarX + 4, jarY + jarH - fillH, jarW - 8, fillH - 4);
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(jarX + 4, jarY + 4, jarW - 8, jarH - 8, 16);
+        ctx.clip();
 
-        const coins = Math.min(42, Math.floor(totalValue / 4) + (totalValue > 0 ? 4 : 0));
+        const wave = Math.sin(animTime * 3.5) * 3;
+        ctx.fillStyle = "rgba(45, 106, 79, 0.24)";
+        ctx.beginPath();
+        ctx.moveTo(jarX, jarY + jarH);
+        ctx.lineTo(jarX, jarY + jarH - fillH + wave);
+        ctx.quadraticCurveTo(jarX + jarW * 0.5, jarY + jarH - fillH - wave, jarX + jarW, jarY + jarH - fillH + wave);
+        ctx.lineTo(jarX + jarW, jarY + jarH);
+        ctx.closePath();
+        ctx.fill();
+
+        const coins = Math.min(48, Math.floor(totalValue / 3.5) + (totalValue > 0 ? 5 : 0));
         for (let i = 0; i < coins; i++) {
-          const cx = jarX + 18 + ((i * 29) % (jarW - 36));
-          const cy = jarY + jarH - 12 - Math.floor(i / 4) * 11;
+          const cx = jarX + 18 + ((i * 31) % (jarW - 36));
+          const bob = Math.sin(animTime * 2.2 + i) * 1.4;
+          const cy = jarY + jarH - 12 - Math.floor(i / 4.2) * 11 + bob;
           if (cy > jarY + 8) {
-            ctx.fillStyle = i % 5 === 0 ? "#2d6a4f" : "#d4a72c";
+            ctx.fillStyle = i % 6 === 0 ? "#ffffff" : "#d9a72c";
             ctx.beginPath();
-            ctx.ellipse(cx, cy, 11, 5.5, 0, 0, Math.PI * 2);
+            ctx.ellipse(cx, cy, i % 6 === 0 ? 7 : 12, i % 6 === 0 ? 7 : 5.5, 0, 0, Math.PI * 2);
             ctx.fill();
           }
         }
+
+        // Falling coin/ball drops
+        for (const jd of jarDrops) {
+          ctx.fillStyle = jd.isBall ? "#ffffff" : "#ffd166";
+          ctx.beginPath();
+          ctx.arc(jd.x, jd.y, jd.isBall ? 6.5 : 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
       }
 
       ctx.strokeStyle = "#1b4332";
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.roundRect(jarX, jarY, jarW, jarH, 18);
+      ctx.roundRect(jarX, jarY, jarW, jarH, 20);
       ctx.stroke();
+
+      ctx.fillStyle = "rgba(255,255,255,0.45)";
+      ctx.beginPath();
+      ctx.roundRect(jarX + 12, jarY + 14, 12, jarH - 28, 6);
+      ctx.fill();
 
       document.getElementById("jar-caption").innerHTML =
         `<strong style="color:var(--accent);font-size:1.25rem;">$${totalValue.toFixed(2)}</strong> theoretical value`;
     }
 
-    function renderStats(finds) {
+    function renderStatsAndCalendar() {
+      const finds = getYearFinds(selectedYear);
       const totalValue = finds.reduce((s, f) => s + (Number(f.value) || brandValue(f.brand)), 0);
       const monthCounts = Array(12).fill(0);
       const brandCounts = Object.fromEntries(BRANDS.map((b) => [b.name, 0]));
@@ -793,6 +1319,8 @@
         const cnt = brandCounts[b.name] || 0;
         return `<tr><td>${b.name}</td><td>$${b.value.toFixed(2)}</td><td>${cnt}</td><td>$${(cnt * b.value).toFixed(2)}</td></tr>`;
       }).join("");
+
+      renderCalendar(getYearFinds(calYear));
     }
 
     function renderCalendar(finds) {
@@ -861,24 +1389,6 @@
       URL.revokeObjectURL(url);
     }
 
-    function renderAll() {
-      populateYearSelect();
-      const yearFinds = getYearFinds(selectedYear);
-      const totalValue = yearFinds.reduce((s, f) => s + (Number(f.value) || brandValue(f.brand)), 0);
-      drawCourse(yearFinds);
-      drawJar(totalValue);
-      renderStats(yearFinds);
-      renderCalendar(getYearFinds(calYear));
-    }
-
-    function tickAnim() {
-      if (dropAnim > 0.01) {
-        dropAnim *= 0.86;
-        drawCourse(getYearFinds(selectedYear));
-      }
-      requestAnimationFrame(tickAnim);
-    }
-
     function updateAuthUI() {
       const statusEl = document.getElementById("auth-status");
       const emailEl = document.getElementById("auth-email");
@@ -924,10 +1434,64 @@
           state = { finds: data.payload.finds };
           saveLocal();
         }
-        renderAll();
+        populateYearSelect();
+        renderStatsAndCalendar();
       } else if (state.finds.length > 0) {
         queueCloudSync();
       }
+    }
+
+    function animate(now) {
+      const dt = Math.min(0.05, (now - lastFrameTs) / 1000);
+      lastFrameTs = now;
+      animTime += dt;
+
+      if (dropAnim > 0.005) dropAnim *= Math.pow(0.08, dt);
+      else dropAnim = 0;
+
+      if (Math.abs(displayT - (previewHoleIdx !== null ? 0.52 : computeCourseProgress(getYearFinds(selectedYear).length).progress)) > 0.001) {
+        wheelSpin += dt * 14;
+      } else {
+        wheelSpin += dt * 0.8;
+      }
+
+      if (Math.random() < dt * 7) {
+        const finds = getYearFinds(selectedYear);
+        const prog = computeCourseProgress(finds.length);
+        const canvas = document.getElementById("course-canvas");
+        const { p0, p1, p2, p3 } = getHoleCurve(canvas.width, canvas.height, prog.hole);
+        const pt = cubicPoint(displayT, p0, p1, p2, p3);
+        puffs.push({ x: pt.x - 18, y: pt.y + 4, r: 2.5, life: 1 });
+      }
+
+      puffs = puffs.filter((pf) => {
+        pf.x -= dt * 16;
+        pf.y -= dt * 8;
+        pf.r += dt * 6;
+        pf.life -= dt * 1.1;
+        return pf.life > 0;
+      });
+
+      particles = particles.filter((pt) => {
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.vy += 210 * dt;
+        pt.life -= dt * 1.4;
+        return pt.life > 0;
+      });
+
+      jarDrops = jarDrops.filter((jd) => {
+        jd.vy += 520 * dt;
+        jd.y += jd.vy * dt;
+        return jd.y < 210;
+      });
+
+      const yearFinds = getYearFinds(selectedYear);
+      const totalValue = yearFinds.reduce((s, f) => s + (Number(f.value) || brandValue(f.brand)), 0);
+      drawCourse(yearFinds);
+      drawJar(totalValue);
+
+      requestAnimationFrame(animate);
     }
 
     document.querySelectorAll(".tab-btn").forEach((btn) => {
@@ -949,12 +1513,13 @@
       selectedYear = Number(e.target.value);
       calYear = selectedYear;
       selectedDayKey = null;
-      renderAll();
+      previewHoleIdx = null;
+      renderStatsAndCalendar();
     });
 
     document.getElementById("pace-select").addEventListener("change", (e) => {
       yardsPerBall = Number(e.target.value);
-      drawCourse(getYearFinds(selectedYear));
+      previewHoleIdx = null;
     });
 
     document.getElementById("btn-prev-month").addEventListener("click", () => {
@@ -1017,9 +1582,10 @@
     }
 
     populateBrandSelect();
-    renderAll();
+    populateYearSelect();
+    renderStatsAndCalendar();
     initAuth();
-    requestAnimationFrame(tickAnim);
+    requestAnimationFrame(animate);
   </script>
 </body>
 </html>
